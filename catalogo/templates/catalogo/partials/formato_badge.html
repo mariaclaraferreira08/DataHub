@@ -1,0 +1,3 @@
+{% comment %}
+Badge de formato. Uso: include com formato=<código> rotulo=<nome legível>.
+{% endcomment %}<span class='format-badge {% if formato == "CSV" or formato == "TSV" or formato == "XLSX" or formato == "XLS" %}format-tabular{% elif formato == "JSON" or formato == "XML" or formato == "YAML" %}format-structured{% elif formato == "PARQUET" or formato == "AVRO" %}format-columnar{% else %}format-other{% endif %}' title='{{ rotulo|default:formato }}'>{{ formato }}</span>

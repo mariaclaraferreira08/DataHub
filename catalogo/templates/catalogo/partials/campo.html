@@ -1,0 +1,26 @@
+{% comment %}
+Campo de formulário padronizado. Uso: include com field=<BoundField>.
+O Django adiciona aria-invalid e aria-describedby ao widget; os ids abaixo
+seguem a convenção usada por ele ({{ id }}_helptext e {{ id }}_error).
+{% endcomment %}
+<div class='form-field{% if field.errors %} has-error{% endif %}{% if field.widget_type == "clearablefile" %} form-field-file{% endif %}'>
+
+    <label class='form-label' for='{{ field.id_for_label }}'>
+        {{ field.label }}{% if not field.field.required %} <span class='optional'>(opcional)</span>{% endif %}
+    </label>
+
+    {{ field }}
+
+    {% if field.help_text %}
+    <div class='form-text' id='{{ field.auto_id }}_helptext'>{{ field.help_text }}</div>
+    {% endif %}
+
+    {% if field.errors %}
+    <div id='{{ field.auto_id }}_error'>
+        {% for error in field.errors %}
+        <div class='field-error'><i data-lucide='circle-alert'></i>{{ error }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>

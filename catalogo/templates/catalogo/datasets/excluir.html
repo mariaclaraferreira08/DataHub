@@ -1,98 +1,39 @@
 {% extends "catalogo/base.html" %}
 
-{% block titulo %}
-Excluir Dataset | DataHub
-{% endblock %}
+{% block titulo %}Excluir dataset | DataHub{% endblock %}
 
-{% block estilos %}
-{% load static %}
-<link
-    href="{% static 'catalogo/css/datasets.css' %}"
-    rel="stylesheet"
->
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'home' %}">Início</a></li>
+<li class="breadcrumb-item"><a href="{% url 'dataset_lista' %}">Datasets</a></li>
+<li class="breadcrumb-item active" aria-current="page">Excluir</li>
 {% endblock %}
 
 {% block conteudo %}
 
-<div class="dataset-delete-page">
+<form method="POST" class="panel confirm-panel">
+    {% csrf_token %}
 
-    <div class="row justify-content-center">
+    <div class="modal-body">
+        <span class="modal-icon modal-icon-danger" aria-hidden="true">
+            <i data-lucide="trash-2"></i>
+        </span>
 
-        <div class="col-lg-6">
+        <h1 class="modal-title">Excluir dataset</h1>
 
-            <div class="card data-card dataset-delete-card">
+        <p class="modal-text">Você está prestes a excluir:</p>
 
-                <div class="card-body p-4">
-
-                    <div class="dataset-delete-icon">
-                        ⚠️
-                    </div>
-
-                    <h2 class="dataset-delete-title">
-                        Excluir Dataset
-                    </h2>
-
-                    <p class="text-secondary">
-                        Você está prestes a excluir:
-                    </p>
-
-
-                    <!-- Identificação do dataset -->
-
-                    <div class="alert alert-light border dataset-delete-info">
-
-                        <strong>
-                            {{ dataset.nome }}
-                        </strong>
-
-                        <small class="text-secondary">
-                            {{ dataset.categoria }}
-                            •
-                            {{ dataset.get_formato_display }}
-                        </small>
-
-                    </div>
-
-
-                    <p class="dataset-delete-warning">
-                        Esta ação não poderá ser desfeita.
-                    </p>
-
-
-                    <!-- Confirmação -->
-
-                    <form method="POST">
-
-                        {% csrf_token %}
-
-                        <div class="dataset-delete-actions">
-
-                            <button
-                                type="submit"
-                                class="btn btn-danger"
-                            >
-                                Confirmar exclusão
-                            </button>
-
-                            <a
-                                href="{% url 'dataset_lista' %}"
-                                class="btn btn-outline-secondary"
-                            >
-                                Cancelar
-                            </a>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
-            </div>
-
+        <div class="confirm-item">
+            <strong>{{ dataset.nome }}</strong>
+            <small>{{ dataset.categoria }} · {{ dataset.get_formato_display }}</small>
         </div>
 
+        <p class="modal-text">Esta ação não poderá ser desfeita.</p>
     </div>
 
-</div>
+    <div class="modal-footer">
+        <a href="{% url 'dataset_lista' %}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-danger">Confirmar exclusão</button>
+    </div>
+</form>
 
 {% endblock %}

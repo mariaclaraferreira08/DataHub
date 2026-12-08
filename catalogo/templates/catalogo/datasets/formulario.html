@@ -1,135 +1,93 @@
-
 {% extends "catalogo/base.html" %}
+{% load static %}
 
-{% block titulo %}
-{{ titulo }} | DataHub
-{% endblock %}
+{% block titulo %}{{ titulo }} | DataHub{% endblock %}
 
 {% block estilos %}
-{% load static %}
-<link
-    href="{% static 'catalogo/css/datasets.css' %}"
-    rel="stylesheet"
->
+<link href="{% static 'catalogo/css/datasets.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'home' %}">Início</a></li>
+<li class="breadcrumb-item"><a href="{% url 'dataset_lista' %}">Datasets</a></li>
+{% if dataset %}
+<li class="breadcrumb-item"><a href="{% url 'dataset_visualizar' dataset.id %}">{{ dataset.nome }}</a></li>
+<li class="breadcrumb-item active" aria-current="page">Editar</li>
+{% else %}
+<li class="breadcrumb-item active" aria-current="page">Novo dataset</li>
+{% endif %}
 {% endblock %}
 
 {% block conteudo %}
 
-<div class="dataset-form-page">
+<div class="form-page">
 
-    <div class="row justify-content-center">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">{{ titulo }}</h1>
+            <p class="page-subtitle">
+                {% if dataset %}
+                Atualize as informações e o arquivo do conjunto de dados.
+                {% else %}
+                Preencha os dados abaixo para registrar o conjunto de dados.
+                {% endif %}
+            </p>
+        </div>
+    </header>
 
-        <div class="col-lg-8">
+    <form method="POST" enctype="multipart/form-data" class="panel" novalidate>
+        {% csrf_token %}
 
-            <!-- Cabeçalho -->
+        <div class="panel-body">
 
-            <header class="dataset-form-header">
-
-                <h1 class="page-title">
-                    {{ titulo }}
-                </h1>
-
-                <p class="text-secondary mb-0">
-                    Preencha os dados abaixo para registrar
-                    o conjunto de dados.
-                </p>
-
-            </header>
-
-
-            <!-- Formulário -->
-
-            <div class="card data-card dataset-form-card">
-
-                <div class="card-body">
-
-                    <form
-                        method="POST"
-                        enctype="multipart/form-data"
-                        class="dataset-form"
-                    >
-
-                        {% csrf_token %}
-
-
-                        {% if form.non_field_errors %}
-
-                        <div class="alert alert-danger">
-
-                            {% for erro in form.non_field_errors %}
-                                {{ erro }}
-                            {% endfor %}
-
-                        </div>
-
-                        {% endif %}
-
-
-                        {% for field in form %}
-
-                        <div class="mb-3">
-
-                            <label
-                                class="form-label"
-                                for="{{ field.id_for_label }}"
-                            >
-                                {{ field.label }}
-                            </label>
-
-                            {{ field }}
-
-
-                            {% if field.help_text %}
-
-                            <div class="form-text">
-                                {{ field.help_text }}
-                            </div>
-
-                            {% endif %}
-
-
-                            {% for error in field.errors %}
-
-                            <div class="field-error">
-                                {{ error }}
-                            </div>
-
-                            {% endfor %}
-
-                        </div>
-
-                        {% endfor %}
-
-
-                        <!-- Ações -->
-
-                        <div class="dataset-form-actions">
-
-                            <button
-                                type="submit"
-                                class="btn btn-dark"
-                            >
-                                Salvar Dataset
-                            </button>
-
-                            <a
-                                href="{% url 'dataset_lista' %}"
-                                class="btn btn-outline-secondary"
-                            >
-                                Cancelar
-                            </a>
-
-                        </div>
-
-                    </form>
-
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                <i data-lucide="circle-alert"></i>
+                <div>
+                    {% for erro in form.non_field_errors %}
+                    <div>{{ erro }}</div>
+                    {% endfor %}
                 </div>
+            </div>
+            {% endif %}
 
+            <div class="form-section">
+                <h2 class="form-section-title">Identificação</h2>
+
+                <div class="form-grid">
+                    <div class="span-2">{% include "catalogo/partials/campo.html" with field=form.nome %}</div>
+                    <div class="span-2">{% include "catalogo/partials/campo.html" with field=form.descricao %}</div>
+                    <div>{% include "catalogo/partials/campo.html" with field=form.categoria %}</div>
+                    <div>{% include "catalogo/partials/campo.html" with field=form.origem %}</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">Arquivo</h2>
+
+                <div class="form-grid">
+                    <div>{% include "catalogo/partials/campo.html" with field=form.formato %}</div>
+                    <div>{% include "catalogo/partials/campo.html" with field=form.data_atualizacao %}</div>
+                    <div class="span-2">{% include "catalogo/partials/campo.html" with field=form.arquivo %}</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a
+                    href="{% if dataset %}{% url 'dataset_visualizar' dataset.id %}{% else %}{% url 'dataset_lista' %}{% endif %}"
+                    class="btn btn-outline-secondary"
+                >
+                    Cancelar
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="check"></i>
+                    Salvar dataset
+                </button>
             </div>
 
         </div>
-
-    </div>
+    </form>
 
 </div>
 

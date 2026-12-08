@@ -1,71 +1,281 @@
-{% extends 'catalogo/base.html' %}
+{% extends "catalogo/base.html" %}
+{% load static %}
 
-{% block titulo %}Pré-visualização | DataHub{% endblock %}
+{% block titulo %}{{ dataset.nome }} | DataHub{% endblock %}
+
+{% block estilos %}
+<link href="{% static 'catalogo/css/datasets.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'home' %}">Início</a></li>
+<li class="breadcrumb-item"><a href="{% url 'dataset_lista' %}">Datasets</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ dataset.nome }}</li>
+{% endblock %}
 
 {% block conteudo %}
 
-<div class='container page-container'>
-
-    <div class='d-flex justify-content-between align-items-center mb-4'>
-        <div>
-            <h2 class='page-title'>Pré-visualização do dataset</h2>
-            <p class='text-muted'>{{ dataset.nome }}</p>
+<!-- Cabeçalho -->
+<header class="page-header preview-header">
+    <div class="preview-heading">
+        <div class="preview-badges">
+            {% include "catalogo/partials/formato_badge.html" with formato=dataset.formato rotulo=dataset.get_formato_display %}
+            <span class="badge-soft"><i data-lucide="folder"></i>{{ dataset.categoria }}</span>
         </div>
 
-        <a href='{% url "catalogo:dataset_lista" %}'
-           class='btn btn-outline-secondary'>
-            Voltar
+        <h1 class="page-title">{{ dataset.nome }}</h1>
+
+        {% if dataset.descricao %}
+        <p class="page-subtitle preview-description">{{ dataset.descricao|linebreaksbr }}</p>
+        {% else %}
+        <p class="page-subtitle text-secondary">Sem descrição.</p>
+        {% endif %}
+    </div>
+
+    <div class="page-actions">
+        <a href="{% url 'dataset_lista' %}" class="btn btn-outline-secondary">
+            <i data-lucide="arrow-left"></i>
+            Voltar ao catálogo
+        </a>
+
+        <a href="{% url 'dataset_editar' dataset.id %}" class="btn btn-outline-secondary">
+            <i data-lucide="pencil"></i>
+            Editar
+        </a>
+
+        {% if arquivo_disponivel %}
+        <a href="{% url 'dataset_baixar' dataset.id %}" class="btn btn-primary">
+            <i data-lucide="download"></i>
+            Baixar arquivo
+        </a>
+        {% endif %}
+    </div>
+</header>
+
+
+<!-- Informações do arquivo -->
+<section class="panel" aria-labelledby="titulo-informacoes">
+    <div class="panel-header">
+        <h2 class="panel-title" id="titulo-informacoes">Informações</h2>
+    </div>
+
+    <div class="panel-body">
+        <dl class="meta-list">
+            <div>
+                <dt><i data-lucide="file-type"></i>Formato</dt>
+                <dd>{{ dataset.get_formato_display }}</dd>
+            </div>
+
+            <div>
+                <dt><i data-lucide="file"></i>Arquivo original</dt>
+                <dd class="mono">{{ nome_arquivo|default:"Nenhum arquivo enviado" }}</dd>
+            </div>
+
+            {% if tamanho_arquivo is not None %}
+            <div>
+                <dt><i data-lucide="hard-drive"></i>Tamanho</dt>
+                <dd>{{ tamanho_arquivo|filesizeformat }}</dd>
+            </div>
+            {% endif %}
+
+            <div>
+                <dt><i data-lucide="globe"></i>Origem</dt>
+                <dd>{{ dataset.origem }}</dd>
+            </div>
+
+            <div>
+                <dt><i data-lucide="calendar"></i>Atualização</dt>
+                <dd>{{ dataset.data_atualizacao|date:"d/m/Y"|default:"Não informada" }}</dd>
+            </div>
+
+            {% if preview and not preview.vazio %}
+            <div>
+                <dt><i data-lucide="rows-3"></i>Linhas de dados</dt>
+                <dd>
+                    {% if preview.contagem_completa %}
+                    {{ preview.total_linhas }}
+                    {% else %}
+                    {{ preview.total_linhas }}+
+                    <span class="text-secondary fw-normal">(contagem parcial)</span>
+                    {% endif %}
+                </dd>
+            </div>
+
+            <div>
+                <dt><i data-lucide="columns-3"></i>Colunas</dt>
+                <dd>{{ preview.quantidade_colunas }}</dd>
+            </div>
+
+            <div>
+                <dt><i data-lucide="split"></i>Delimitador</dt>
+                <dd>{{ preview.delimitador }}</dd>
+            </div>
+
+            <div>
+                <dt><i data-lucide="binary"></i>Codificação</dt>
+                <dd>{{ preview.codificacao }}</dd>
+            </div>
+            {% endif %}
+        </dl>
+    </div>
+</section>
+
+
+<!-- Pré-visualização -->
+<section class="panel" aria-labelledby="titulo-preview">
+    <div class="panel-header">
+        <h2 class="panel-title" id="titulo-preview">Pré-visualização</h2>
+
+        {% if preview and not preview.vazio and preview.linhas %}
+        <span class="badge-soft">
+            Primeiras {{ preview.linhas|length }} linha{{ preview.linhas|length|pluralize }}
+        </span>
+        {% endif %}
+    </div>
+
+    {% if not dataset.arquivo %}
+
+    <div class="empty-state">
+        <span class="empty-state-icon"><i data-lucide="file-x"></i></span>
+        <h3 class="empty-state-title">Nenhum arquivo enviado</h3>
+        <p class="empty-state-text">
+            Este dataset ainda não possui um arquivo associado. Envie um arquivo pela edição do dataset.
+        </p>
+        <a href="{% url 'dataset_editar' dataset.id %}" class="btn btn-outline-secondary">
+            <i data-lucide="upload"></i>
+            Enviar arquivo
         </a>
     </div>
 
-    {% if erro %}
+    {% elif erro %}
 
-        <div class='alert alert-warning'>
-            {{ erro }}
+    <div class="panel-body">
+        <div class="alert alert-warning mb-0" role="alert">
+            <i data-lucide="triangle-alert"></i>
+            <span>{{ erro }}</span>
         </div>
+    </div>
+
+    {% elif not suporta_preview %}
+
+    <div class="empty-state">
+        <span class="empty-state-icon"><i data-lucide="eye-off"></i></span>
+        <h3 class="empty-state-title">Pré-visualização indisponível para este formato</h3>
+        <p class="empty-state-text">
+            No momento, a pré-visualização está disponível apenas para arquivos
+            {% for formato, extensao in formatos_com_preview.items %}{{ formato }} ({{ extensao }}){% if not forloop.last %} e {% endif %}{% endfor %}.
+            Você ainda pode baixar o arquivo original.
+        </p>
+        <a href="{% url 'dataset_baixar' dataset.id %}" class="btn btn-primary">
+            <i data-lucide="download"></i>
+            Baixar arquivo
+        </a>
+    </div>
+
+    {% elif preview.vazio %}
+
+    <div class="empty-state">
+        <span class="empty-state-icon"><i data-lucide="file"></i></span>
+        <h3 class="empty-state-title">Arquivo vazio</h3>
+        <p class="empty-state-text">
+            O arquivo não contém dados para exibir.
+        </p>
+    </div>
 
     {% else %}
 
-        <div class='data-card p-4'>
-
-            <p class='text-muted mb-3'>
-                Exibindo as primeiras {{ linhas|length }} linhas do arquivo.
-            </p>
-
-            <div class='table-responsive'>
-                <table class='table table-hover'>
-
-                    <thead>
-                        <tr>
-                            {% for coluna in cabecalho %}
-                                <th>{{ coluna }}</th>
-                            {% endfor %}
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        {% for linha in linhas %}
-                            <tr>
-                                {% for valor in linha %}
-                                    <td>{{ valor }}</td>
-                                {% endfor %}
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan='{{ cabecalho|length }}'>
-                                    O arquivo não possui registros.
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
+    {% if preview.aviso or preview.sem_cabecalho or preview.linhas_irregulares %}
+    <div class="preview-notices">
+        {% if preview.aviso %}
+        <div class="alert alert-warning" role="alert">
+            <i data-lucide="triangle-alert"></i>
+            <span>{{ preview.aviso }}</span>
         </div>
+        {% endif %}
 
+        {% if preview.sem_cabecalho %}
+        <div class="alert alert-info">
+            <i data-lucide="info"></i>
+            <span>Não foi identificado um cabeçalho na primeira linha. As colunas foram nomeadas automaticamente.</span>
+        </div>
+        {% endif %}
+
+        {% if preview.linhas_irregulares %}
+        <div class="alert alert-info">
+            <i data-lucide="info"></i>
+            <span>
+                {{ preview.linhas_irregulares }} linha{{ preview.linhas_irregulares|pluralize }}
+                com quantidade de colunas diferente do cabeçalho.
+                Valores ausentes aparecem como “—”.
+            </span>
+        </div>
+        {% endif %}
+    </div>
     {% endif %}
 
-</div>
+    <!-- Estrutura dos dados -->
+    <div class="preview-columns">
+        <span class="preview-columns-label">Colunas</span>
+        <ul class="preview-columns-list">
+            {% for coluna in preview.colunas %}
+            <li><span class="column-chip"><span class="column-index">{{ forloop.counter }}</span>{{ coluna }}</span></li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    {% if preview.linhas %}
+    <div class="table-wrapper preview-table-wrapper" tabindex="0" role="region" aria-labelledby="titulo-preview">
+        <table class="table data-table preview-table">
+            <caption class="visually-hidden">
+                Primeiras {{ preview.linhas|length }} linhas de {{ dataset.nome }}
+            </caption>
+
+            <thead>
+                <tr>
+                    <th scope="col" class="row-number">#</th>
+                    {% for coluna in preview.colunas %}
+                    <th scope="col" title="{{ coluna }}">{{ coluna|truncatechars:40 }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for linha in preview.linhas %}
+                <tr>
+                    <th scope="row" class="row-number">{{ forloop.counter }}</th>
+                    {% for celula in linha %}
+                    {% if celula.ausente %}
+                    <td class="cell-missing"><span aria-hidden="true">—</span><span class="visually-hidden">Valor ausente</span></td>
+                    {% elif celula.truncado %}
+                    <td title="{{ celula.titulo }}">{{ celula.texto|truncatechars:80 }}</td>
+                    {% else %}
+                    <td>{{ celula.texto }}</td>
+                    {% endif %}
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="preview-footnote">
+        <i data-lucide="info"></i>
+        Exibindo {{ preview.linhas|length }} de
+        {{ preview.total_linhas }}{% if not preview.contagem_completa %}+{% endif %}
+        linha{{ preview.total_linhas|pluralize }}.
+        Valores longos foram abreviados; passe o cursor sobre a célula para ver mais.
+    </p>
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-state-icon"><i data-lucide="rows-3"></i></span>
+        <h3 class="empty-state-title">Sem registros</h3>
+        <p class="empty-state-text">
+            O arquivo contém apenas o cabeçalho, sem linhas de dados.
+        </p>
+    </div>
+    {% endif %}
+
+    {% endif %}
+</section>
 
 {% endblock %}

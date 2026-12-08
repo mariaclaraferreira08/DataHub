@@ -1,11 +1,23 @@
+import os
+
 from django.shortcuts import (
     render,
     redirect,
     get_object_or_404,
 )
+from django.core.paginator import Paginator
+from django.http import FileResponse, Http404
+from django.views.decorators.http import require_GET
 
 from .models import Categoria, Dataset
 from .forms import CategoriaForm, DatasetForm
+from .preview import (
+    FORMATOS_COM_PREVIEW,
+    LINHAS_PREVIEW,
+    ErroPreview,
+    ler_preview_tabular,
+    suporta_preview,
+)
 from django.contrib.auth.decorators import login_required
 
 # =====================================================
@@ -15,13 +27,22 @@ from django.contrib.auth.decorators import login_required
 def home(request):
     quantidade_categorias = Categoria.objects.count()
     quantidade_datasets = Dataset.objects.count()
+    quantidade_com_arquivo = Dataset.objects.exclude(
+        arquivo=""
+    ).exclude(
+        arquivo__isnull=True
+    ).count()
 
-    datasets_recentes = Dataset.objects.order_by("-id")[:5]
+    datasets_recentes = Dataset.objects.select_related(
+        "categoria"
+    ).order_by("-id")[:5]
 
     contexto = {
         "quantidade_categorias": quantidade_categorias,
         "quantidade_datasets": quantidade_datasets,
+        "quantidade_com_arquivo": quantidade_com_arquivo,
         "datasets_recentes": datasets_recentes,
+        "formatos_com_preview": FORMATOS_COM_PREVIEW,
     }
 
     return render(
@@ -163,10 +184,22 @@ def dataset_lista(request):
         "nome"
     )
 
+    pagina = Paginator(datasets, 15).get_page(
+        request.GET.get("pagina")
+    )
+
+    # Preserva os filtros ativos nos links de paginação.
+    filtros = request.GET.copy()
+    filtros.pop("pagina", None)
+
     contexto = {
-        "datasets": datasets,
+        "datasets": pagina,
+        "pagina": pagina,
+        "filtros_query": filtros.urlencode(),
+        "total_datasets": pagina.paginator.count,
         "categorias": categorias,
         "formatos": Dataset.FORMATOS,
+        "formatos_com_preview": FORMATOS_COM_PREVIEW,
 
         "busca": busca,
         "categoria_selecionada": categoria,
@@ -253,4 +286,75 @@ def dataset_excluir(request, id):
         {
             "dataset": dataset,
         },
+    )
+
+@login_required(login_url='users:signin')
+@require_GET
+def dataset_visualizar(request, id):
+    dataset = get_object_or_404(
+        Dataset.objects.select_related("categoria"),
+        id=id,
+    )
+
+    contexto = {
+        "dataset": dataset,
+        "nome_arquivo": (
+            os.path.basename(dataset.arquivo.name)
+            if dataset.arquivo
+            else ""
+        ),
+        "suporta_preview": suporta_preview(dataset),
+        "formatos_com_preview": FORMATOS_COM_PREVIEW,
+        "linhas_preview": LINHAS_PREVIEW,
+        "preview": None,
+        "erro": None,
+        "tamanho_arquivo": None,
+        "arquivo_disponivel": False,
+    }
+
+    if dataset.arquivo:
+        try:
+            contexto["tamanho_arquivo"] = dataset.arquivo.size
+            contexto["arquivo_disponivel"] = True
+        except (FileNotFoundError, OSError):
+            contexto["erro"] = (
+                "O arquivo associado a este dataset não foi encontrado "
+                "no armazenamento."
+            )
+
+    if contexto["suporta_preview"] and not contexto["erro"]:
+        try:
+            contexto["preview"] = ler_preview_tabular(
+                dataset.arquivo,
+                dataset.formato,
+            )
+        except ErroPreview as erro:
+            contexto["erro"] = str(erro)
+
+    return render(
+        request,
+        "catalogo/datasets/preview.html",
+        contexto,
+    )
+
+@login_required(login_url='users:signin')
+@require_GET
+def dataset_baixar(request, id):
+    dataset = get_object_or_404(
+        Dataset,
+        id=id,
+    )
+
+    if not dataset.arquivo:
+        raise Http404("Este dataset não possui arquivo.")
+
+    try:
+        arquivo = dataset.arquivo.open("rb")
+    except (FileNotFoundError, OSError):
+        raise Http404("Arquivo não encontrado.")
+
+    return FileResponse(
+        arquivo,
+        as_attachment=True,
+        filename=os.path.basename(dataset.arquivo.name),
     )

@@ -46,4 +46,14 @@ urlpatterns = [
         views.dataset_excluir,
         name="dataset_excluir",
     ),
+    path(
+        "datasets/<int:id>/visualizar/",
+        views.dataset_visualizar,
+        name="dataset_visualizar",
+    ),
+    path(
+        "datasets/<int:id>/baixar/",
+        views.dataset_baixar,
+        name="dataset_baixar",
+    ),
 ]

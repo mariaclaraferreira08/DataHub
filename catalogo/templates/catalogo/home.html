@@ -9,158 +9,151 @@
 
 {% block conteudo %}
 
-<section class='mb-5'>
+<header class='page-header'>
+    <div>
+        <h1 class='page-title'>Olá, {{ user.first_name|default:user.username }}</h1>
+        <p class='page-subtitle'>Aqui está um resumo do seu catálogo de dados.</p>
+    </div>
 
-    <h1 class='page-title'>
-        Catálogo de Dados
-    </h1>
+    <div class='page-actions'>
+        <a href='{% url "dataset_criar" %}' class='btn btn-primary'>
+            <i data-lucide='plus'></i>
+            Novo dataset
+        </a>
+    </div>
+</header>
 
-    <p class='text-secondary fs-5'>
-        Organize, catalogue e encontre seus datasets
-        em um único lugar.
-    </p>
+
+<!-- Indicadores -->
+<section class='stats-grid' aria-label='Indicadores do catálogo'>
+
+    <a href='{% url "dataset_lista" %}' class='panel stat'>
+        <span class='stat-icon'><i data-lucide='table-2'></i></span>
+        <span class='stat-label'>Datasets</span>
+        <span class='stat-value'>{{ quantidade_datasets }}</span>
+        <span class='stat-hint'>cadastrados no catálogo</span>
+    </a>
+
+    <a href='{% url "categoria_lista" %}' class='panel stat'>
+        <span class='stat-icon'><i data-lucide='folder-tree'></i></span>
+        <span class='stat-label'>Categorias</span>
+        <span class='stat-value'>{{ quantidade_categorias }}</span>
+        <span class='stat-hint'>para organizar os dados</span>
+    </a>
+
+    <div class='panel stat'>
+        <span class='stat-icon'><i data-lucide='file-check-2'></i></span>
+        <span class='stat-label'>Com arquivo</span>
+        <span class='stat-value'>{{ quantidade_com_arquivo }}</span>
+        <span class='stat-hint'>
+            {% if quantidade_datasets %}
+            de {{ quantidade_datasets }} dataset{{ quantidade_datasets|pluralize }} com arquivo enviado
+            {% else %}
+            datasets com arquivo enviado
+            {% endif %}
+        </span>
+    </div>
 
 </section>
 
-<section class='row g-4'>
 
-    <div class='col-md-6'>
+<div class='dashboard-grid'>
 
-        <div class='card data-card stat-card h-100'>
-
-            <div class='card-body p-4'>
-
-                <div class='d-flex justify-content-between'>
-
-                    <div>
-                        <p class='text-secondary mb-1'>
-                            Categorias cadastradas
-                        </p>
-
-                        <div class='stat-number'>
-                            {{ quantidade_categorias }}
-                        </div>
-                    </div>
-
-                    <div class='fs-1'>
-                        🗂️
-                    </div>
-
-                </div>
-
-                <a
-                    href='{% url "categoria_lista" %}'
-                    class='btn btn-outline-dark mt-4'
-                >
-                    Gerenciar categorias
-                </a>
-
-            </div>
-
+    <!-- Datasets recentes -->
+    <section class='panel' aria-labelledby='titulo-recentes'>
+        <div class='panel-header'>
+            <h2 class='panel-title' id='titulo-recentes'>Datasets recentes</h2>
+            {% if datasets_recentes %}
+            <a href='{% url "dataset_lista" %}' class='panel-link'>
+                Ver todos <i data-lucide='arrow-right'></i>
+            </a>
+            {% endif %}
         </div>
 
-    </div>
-
-    <div class='col-md-6'>
-
-        <div class='card data-card stat-card h-100'>
-
-            <div class='card-body p-4'>
-
-                <div class='d-flex justify-content-between'>
-
-                    <div>
-                        <p class='text-secondary mb-1'>
-                            Datasets cadastrados
-                        </p>
-
-                        <div class='stat-number'>
-                            {{ quantidade_datasets }}
-                        </div>
-                    </div>
-
-                    <div class='fs-1'>
-                        🗃️
-                    </div>
-
-                </div>
-
-                <a
-                    href='{% url "dataset_lista" %}'
-                    class='btn btn-dark mt-4'
-                >
-                    Explorar datasets
-                </a>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<section class='card data-card dashboard-section'>
-
-    <div class='card-body p-4'>
-
-        <h4 class='dashboard-section-title'>
-            Sobre o DataHub
-        </h4>
-
-        <p class='text-secondary mb-0'>
-            O DataHub permite organizar conjuntos de dados
-            por categoria, origem, formato e data de atualização.
-            Também é possível associar arquivos aos datasets
-            cadastrados.
-        </p>
-
-    </div>
-
-</section>
-
-{% if datasets_recentes %}
-
-<section class='card data-card dashboard-section recent-datasets-card'>
-
-    <div class='card-body p-4'>
-
-        <h4 class='dashboard-section-title'>
-            Datasets recentes
-        </h4>
-
-        <div class='recent-datasets-list'>
-
+        {% if datasets_recentes %}
+        <ul class='recent-list'>
             {% for dataset in datasets_recentes %}
+            <li>
+                <a href='{% url "dataset_visualizar" dataset.id %}' class='recent-item'>
+                    <span class='recent-info'>
+                        <span class='recent-name'>{{ dataset.nome }}</span>
+                        <span class='recent-meta'>
+                            {{ dataset.categoria }}
+                            {% if dataset.data_atualizacao %}· atualizado em {{ dataset.data_atualizacao|date:"d/m/Y" }}{% endif %}
+                        </span>
+                    </span>
 
-            <div class='recent-dataset-item d-flex justify-content-between align-items-center'>
+                    {% include "catalogo/partials/formato_badge.html" with formato=dataset.formato rotulo=dataset.get_formato_display %}
 
-                <div class='recent-dataset-info'>
-
-                    <div class='recent-dataset-name'>
-                        {{ dataset.nome }}
-                    </div>
-
-                    <small class='recent-dataset-category'>
-                        {{ dataset.categoria }}
-                    </small>
-
-                </div>
-
-                <span class='badge recent-dataset-format'>
-                    {{ dataset.get_formato_display }}
-                </span>
-
-            </div>
-
+                    <i data-lucide='chevron-right' class='recent-chevron'></i>
+                </a>
+            </li>
             {% endfor %}
+        </ul>
+        {% else %}
+        <div class='empty-state'>
+            <span class='empty-state-icon'><i data-lucide='table-2'></i></span>
+            <h3 class='empty-state-title'>Nenhum dataset ainda</h3>
+            <p class='empty-state-text'>
+                {% if quantidade_categorias %}
+                Cadastre o primeiro dataset para vê-lo aqui.
+                {% else %}
+                Comece criando uma categoria; depois, cadastre seu primeiro dataset.
+                {% endif %}
+            </p>
+            {% if quantidade_categorias %}
+            <a href='{% url "dataset_criar" %}' class='btn btn-primary'>
+                <i data-lucide='plus'></i>
+                Novo dataset
+            </a>
+            {% else %}
+            <a href='{% url "categoria_criar" %}' class='btn btn-primary'>
+                <i data-lucide='plus'></i>
+                Nova categoria
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </section>
 
+
+    <!-- Ações rápidas -->
+    <section class='panel' aria-labelledby='titulo-acoes'>
+        <div class='panel-header'>
+            <h2 class='panel-title' id='titulo-acoes'>Ações rápidas</h2>
         </div>
 
-    </div>
+        <ul class='quick-actions'>
+            <li>
+                <a href='{% url "dataset_criar" %}' class='quick-action'>
+                    <span class='quick-action-icon'><i data-lucide='file-plus-2'></i></span>
+                    <span>
+                        <strong>Cadastrar dataset</strong>
+                        <small>Registre dados e envie o arquivo</small>
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href='{% url "categoria_criar" %}' class='quick-action'>
+                    <span class='quick-action-icon'><i data-lucide='folder-plus'></i></span>
+                    <span>
+                        <strong>Criar categoria</strong>
+                        <small>Agrupe datasets por assunto</small>
+                    </span>
+                </a>
+            </li>
+            <li>
+                <a href='{% url "dataset_lista" %}' class='quick-action'>
+                    <span class='quick-action-icon'><i data-lucide='search'></i></span>
+                    <span>
+                        <strong>Explorar catálogo</strong>
+                        <small>Pesquise e visualize datasets</small>
+                    </span>
+                </a>
+            </li>
+        </ul>
+    </section>
 
-</section>
-
-{% endif %}
+</div>
 
 {% endblock %}

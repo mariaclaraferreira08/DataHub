@@ -1,135 +1,201 @@
 /* =========================================
-   DATAHUB - DASHBOARD
+   DATAHUB — DASHBOARD
    ========================================= */
-
 
 /* ---------- Indicadores ---------- */
 
-.stat-card {
-    transition: transform 0.2s ease;
-}
-
-.stat-card:hover {
-    transform: translateY(-3px);
-}
-
-.stat-number {
-    font-size: 2.3rem;
-    font-weight: 700;
-    color: #f1f5f1;
-}
-
-.stat-card p {
-    color: #c4cec5 !important;
-}
-
-
-/* ---------- Botões ---------- */
-
-.stat-card .btn-outline-dark,
-.stat-card .btn-dark {
-    color: #ffffff;
-    background-color: #385b40;
-    border: 1px solid #54775b;
-}
-
-.stat-card .btn-outline-dark:hover,
-.stat-card .btn-dark:hover {
-    color: #ffffff;
-    background-color: #496e50;
-    border-color: #6c916f;
-}
-
-
-/* ---------- Seções do dashboard ---------- */
-
-.dashboard-section {
-    margin-top: 1.5rem;
-}
-
-.dashboard-section-title {
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: #f1f5f1;
-}
-
-.dashboard-section p {
-    color: #c4cec5 !important;
-}
-
-
-/* ---------- Datasets recentes ---------- */
-
-.recent-datasets-card .card-body {
-    padding: 1.75rem !important;
-}
-
-.recent-datasets-card .dashboard-section-title {
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
     margin-bottom: 1.25rem;
 }
 
-.recent-datasets-list {
+.stat {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+        'label icon'
+        'value icon'
+        'hint  hint';
+    padding: 1.25rem;
+    color: var(--dh-text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.stat:hover {
+    color: var(--dh-text);
+    border-color: var(--dh-border-strong);
+    box-shadow: var(--dh-shadow);
+}
+
+.panel.stat + .panel.stat {
+    margin-top: 0;
+}
+
+.stat-label {
+    grid-area: label;
+    color: var(--dh-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.stat-value {
+    grid-area: value;
+    margin-top: 0.25rem;
+    color: var(--dh-navy-900);
+    font-size: 1.875rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-hint {
+    grid-area: hint;
+    margin-top: 0.5rem;
+    color: var(--dh-text-muted);
+    font-size: 0.8125rem;
+}
+
+.stat-icon {
+    grid-area: icon;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--dh-radius);
+    background-color: var(--dh-cyan-50);
+    color: var(--dh-cyan-700);
+}
+
+/* ---------- Grade principal ---------- */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    align-items: start;
+}
+
+@media (min-width: 1100px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    }
+}
+
+.dashboard-grid .panel + .panel {
+    margin-top: 0;
+}
+
+.panel-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+/* ---------- Datasets recentes ---------- */
+
+.recent-list,
+.quick-actions {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recent-list li + li,
+.quick-actions li + li {
+    border-top: 1px solid var(--dh-border);
+}
+
+.recent-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    color: var(--dh-text);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.recent-item:hover {
+    background-color: var(--dh-surface-hover);
+    color: var(--dh-text);
+}
+
+.recent-list li:last-child .recent-item {
+    border-radius: 0 0 var(--dh-radius-lg) var(--dh-radius-lg);
+}
+
+.recent-info {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
 }
 
-.recent-dataset-item {
-    padding: 1rem 0.25rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    gap: 1rem;
-}
-
-.recent-dataset-item:first-child {
-    padding-top: 1.25rem;
-}
-
-.recent-dataset-item:last-child {
-    border-bottom: none;
-    padding-bottom: 0.25rem;
-}
-
-.recent-dataset-name {
-    font-weight: 600;
-    color: #f1f5f1;
-    margin-bottom: 0.2rem;
-}
-
-.recent-dataset-category {
-    color: #b9c7ba !important;
-    font-size: 0.85rem;
-}
-
-.recent-dataset-format {
-    background-color: #385b40;
-    color: #ffffff;
-    border: 1px solid #54775b;
-    font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.45rem 0.7rem;
-    border-radius: 6px;
+.recent-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.recent-meta {
+    color: var(--dh-text-muted);
+    font-size: 0.8125rem;
+}
 
-/* ---------- Responsividade ---------- */
+.recent-chevron {
+    color: #94a3b8;
+}
 
-@media (max-width: 576px) {
+/* ---------- Ações rápidas ---------- */
 
-    .recent-datasets-card .card-body {
-        padding: 1.25rem !important;
-    }
+.quick-action {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem 1.25rem;
+    color: var(--dh-text);
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
 
-    .recent-dataset-item {
-        padding: 0.9rem 0;
-    }
+.quick-action:hover {
+    background-color: var(--dh-surface-hover);
+    color: var(--dh-text);
+}
 
-    .recent-dataset-name {
-        font-size: 0.95rem;
-    }
+.quick-actions li:last-child .quick-action {
+    border-radius: 0 0 var(--dh-radius-lg) var(--dh-radius-lg);
+}
 
-    .recent-dataset-format {
-        font-size: 0.7rem;
-        padding: 0.4rem 0.55rem;
-    }
+.quick-action strong {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
 
+.quick-action small {
+    color: var(--dh-text-muted);
+    font-size: 0.8125rem;
+}
+
+.quick-action-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--dh-border);
+    border-radius: var(--dh-radius);
+    background-color: var(--dh-surface-muted);
+    color: var(--dh-slate-600);
 }
