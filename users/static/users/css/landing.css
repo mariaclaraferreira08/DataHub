@@ -365,7 +365,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 76px; }
   border-top: 1px solid rgba(255, 255, 255, .1);
   font-size: .8rem;
 }
-.dh-alpha { padding: 2px 10px; border: 1px solid rgba(91, 192, 190, .4); border-radius: 999px; color: var(--dh-cyan-400); }
+.dh-version { padding: 2px 10px; border: 1px solid rgba(91, 192, 190, .4); border-radius: 999px; color: var(--dh-cyan-400); }
 
 /* Breakpoints */
 @media (min-width: 992px) {
