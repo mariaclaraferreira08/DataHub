@@ -1,229 +1,576 @@
+
 {% load static %}
 <!DOCTYPE html>
-<html lang='pt-br'>
+<html lang="pt-br">
 <head>
-    <meta charset='UTF-8'>
-    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>DataHub | Organize seus dados</title>
+    <title>DataHub — Catálogo para organizar seus datasets</title>
+    <meta name="description" content="Centralize, organize e encontre seus datasets em um só lugar com o DataHub.">
+    <meta name="theme-color" content="#0b132b">
 
-    <link
-        href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css'
-        rel='stylesheet'
-    >
+    <link rel="icon" type="image/png" href="{% static 'users/img/favicon.png' %}">
 
-    <link rel='preconnect' href='https://fonts.googleapis.com'>
-    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
-    <link
-        href='https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'
-        rel='stylesheet'
-    >
-
-    <link href='{% static "users/css/index.css" %}' rel='stylesheet'>
+    <link rel="stylesheet" href="{% static 'users/css/landing.css' %}">
 </head>
 
-<body>
+<body class="dh-landing">
+    <a class="dh-skip" href="#conteudo">Pular para o conteúdo</a>
 
-    <!-- Navegação -->
-    <nav class='navbar'>
-        <div class='container d-flex justify-content-between align-items-center'>
-
-            <a href='{% url "users:index" %}' class='brand'>
-                Data<span>Hub</span>.
+    <header class="dh-nav" id="dhNav">
+        <div class="dh-container dh-nav__in">
+            <a class="dh-brand" href="#topo" aria-label="DataHub — início">
+                <img src="{% static 'users/img/datahub-icon.png' %}" alt="" width="32" height="32">
+                DataHub
             </a>
 
-            <div class='d-flex align-items-center'>
-                <a
-                    href='{% url "users:signin" %}'
-                    class='nav-link-custom d-none d-sm-inline'
-                >
+            <nav class="dh-nav__links" id="dhLinks" aria-label="Seções da página">
+                <a href="#produto">Produto</a>
+                <a href="#funcionalidades">Funcionalidades</a>
+                <a href="#como-funciona">Como funciona</a>
+            </nav>
+
+            <div class="dh-nav__cta">
+                <a class="dh-btn dh-btn--ghost dh-btn--sm" href="{% url 'users:signin' %}">
                     Entrar
                 </a>
-
-                <a href='{% url "users:signup" %}' class='btn-register'>
+                <a class="dh-btn dh-btn--primary dh-btn--sm" href="{% url 'users:signup' %}">
                     Criar conta
                 </a>
             </div>
 
+            <button
+                class="dh-nav__toggle"
+                id="dhToggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="dhLinks"
+                aria-label="Abrir menu"
+            >
+                <i data-lucide="menu"></i>
+            </button>
         </div>
-    </nav>
+    </header>
 
-    <!-- Apresentação -->
-    <main>
-        <section class='hero'>
-            <div class='container'>
-                <div class='row align-items-center g-5'>
+    <main id="conteudo">
 
-                    <div class='col-lg-7 hero-content'>
+        <!-- Hero -->
+        <section class="dh-hero" id="topo">
+            <div class="dh-container dh-hero__grid">
 
-                        <span class='tag'>
-                            PLATAFORMA DE ORGANIZAÇÃO DE DADOS
-                        </span>
+                <div class="dh-hero__content">
+                    <p class="dh-eyebrow dh-mono">Versão Alpha</p>
 
-                        <h1>
-                            Seus dados organizados.
-                            <span>Suas ideias em movimento.</span>
-                        </h1>
+                    <h1>
+                        Seus dados organizados.
+                        <span>Suas possibilidades ampliadas.</span>
+                    </h1>
 
-                        <p>
-                            O DataHub é um espaço para catalogar, organizar e
-                            gerenciar seus datasets em um único lugar.
-                            Simplifique a maneira como você encontra e acompanha
-                            seus arquivos de dados.
-                        </p>
+                    <p class="dh-hero__lead">
+                        Centralize, organize e encontre seus datasets em um só lugar.
+                        Tenha mais controle sobre seus arquivos e informações,
+                        com um catálogo simples e intuitivo.
+                    </p>
 
-                        <div class='hero-actions'>
-                            <a
-                                href='{% url "users:signup" %}'
-                                class='btn-register'
-                            >
-                                Começar agora →
-                            </a>
+                    <div class="dh-hero__actions">
+                        <a class="dh-btn dh-btn--primary" href="{% url 'users:signup' %}">
+                            Começar agora
+                            <i data-lucide="arrow-right"></i>
+                        </a>
 
-                            <a
-                                href='{% url "users:signin" %}'
-                                class='btn-login'
-                            >
-                                Já tenho uma conta
-                            </a>
-                        </div>
+                        <a class="dh-btn dh-btn--ghost" href="#funcionalidades">
+                            Conhecer funcionalidades
+                        </a>
+                    </div>
+                </div>
 
-                        <div class='hero-note'>
-                            Organize seus datasets de maneira simples e centralizada.
-                        </div>
-
+                <div
+                    class="dh-win"
+                    role="img"
+                    aria-label="Prévia ilustrativa de um catálogo do DataHub com busca, filtros, categorias e formatos de arquivo"
+                >
+                    <div class="dh-win__bar" aria-hidden="true">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <span class="dh-mono">catálogo de datasets · prévia ilustrativa</span>
                     </div>
 
-                    <!-- Prévia ilustrativa -->
-                    <div class='col-lg-5'>
-                        <div class='preview-card'>
-
-                            <div class='preview-header'>
-                                <span class='preview-title'>
-                                    Meu catálogo
-                                </span>
-
-                                <span class='status'>
-                                    ● Organizado
-                                </span>
-                            </div>
-
-                            <div class='preview-item d-flex align-items-center'>
-                                <span class='file-icon'>CSV</span>
-
-                                <div>
-                                    <strong>vendas_2026.csv</strong>
-                                    <small>Dataset · Comercial</small>
-                                </div>
-                            </div>
-
-                            <div class='preview-item d-flex align-items-center'>
-                                <span class='file-icon'>JSON</span>
-
-                                <div>
-                                    <strong>dados_usuarios.json</strong>
-                                    <small>Dataset · Usuários</small>
-                                </div>
-                            </div>
-
-                            <div class='preview-item d-flex align-items-center'>
-                                <span class='file-icon'>XLSX</span>
-
-                                <div>
-                                    <strong>relatorio_mensal.xlsx</strong>
-                                    <small>Dataset · Relatórios</small>
-                                </div>
-                            </div>
-
-                            <div class='mt-4 pt-3 border-top border-secondary'>
-                                <small class='text-secondary'>
-                                    Uma visão ilustrativa do catálogo DataHub.
-                                </small>
-                            </div>
-
+                    <div class="dh-win__tools" aria-hidden="true">
+                        <div class="dh-field">
+                            <i data-lucide="search"></i>
+                            Buscar por nome
                         </div>
+
+                        <div class="dh-field">
+                            <i data-lucide="folder-tree"></i>
+                            Categoria
+                        </div>
+
+                        <div class="dh-field">
+                            <i data-lucide="file-type"></i>
+                            Formato
+                        </div>
+                    </div>
+
+                    <div class="dh-rows" aria-hidden="true">
+                        <div class="dh-row">
+                            <div>
+                                <strong>vendas_regionais</strong>
+                                <small class="dh-mono">ERP interno · 12/11/2026</small>
+                            </div>
+                            <span class="dh-chip dh-chip--cat">Financeiro</span>
+                            <span class="dh-chip dh-mono">CSV</span>
+                        </div>
+
+                        <div class="dh-row">
+                            <div>
+                                <strong>sensores_estacao_01</strong>
+                                <small class="dh-mono">API pública · 08/11/2026</small>
+                            </div>
+                            <span class="dh-chip dh-chip--cat">Meteorologia</span>
+                            <span class="dh-chip dh-mono">JSON</span>
+                        </div>
+
+                        <div class="dh-row">
+                            <div>
+                                <strong>censo_escolar</strong>
+                                <small class="dh-mono">Portal de dados abertos · 30/10/2026</small>
+                            </div>
+                            <span class="dh-chip dh-chip--cat">Educação</span>
+                            <span class="dh-chip dh-mono">XLSX</span>
+                        </div>
+
+                        <div class="dh-row">
+                            <div>
+                                <strong>logs_acesso</strong>
+                                <small class="dh-mono">Servidor web · 21/10/2026</small>
+                            </div>
+                            <span class="dh-chip dh-chip--cat">Infraestrutura</span>
+                            <span class="dh-chip dh-mono">TXT</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Produto -->
+        <section class="dh-section dh-section--white" id="produto">
+            <div class="dh-container">
+                <div class="dh-product__grid">
+
+                    <div class="dh-head">
+                        <p class="dh-eyebrow dh-mono">Organização simples</p>
+
+                        <h2>Organização de dados sem complicação.</h2>
+
+                        <p>
+                            O DataHub é um catálogo web para cadastrar, organizar
+                            e pesquisar datasets. Cada registro reúne as informações
+                            essenciais do conjunto de dados e o arquivo associado,
+                            tudo no mesmo lugar.
+                        </p>
+                    </div>
+
+                    <div
+                        class="dh-record"
+                        role="group"
+                        aria-label="Exemplo ilustrativo de registro de dataset"
+                    >
+                        <div class="dh-record__bar dh-mono">
+                            exemplo ilustrativo · registro de dataset
+                        </div>
+
+                        <dl class="dh-record__grid">
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="type"></i>
+                                </span>
+                                <div>
+                                    <dt>Nome</dt>
+                                    <dd>vendas_regionais</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="align-left"></i>
+                                </span>
+                                <div>
+                                    <dt>Descrição</dt>
+                                    <dd>Vendas mensais por região</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="tag"></i>
+                                </span>
+                                <div>
+                                    <dt>Categoria</dt>
+                                    <dd>Financeiro</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="file-type"></i>
+                                </span>
+                                <div>
+                                    <dt>Formato</dt>
+                                    <dd>CSV</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="map-pin"></i>
+                                </span>
+                                <div>
+                                    <dt>Origem</dt>
+                                    <dd>ERP interno</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item">
+                                <span class="dh-ico">
+                                    <i data-lucide="calendar-clock"></i>
+                                </span>
+                                <div>
+                                    <dt>Data de atualização</dt>
+                                    <dd>12/11/2026</dd>
+                                </div>
+                            </div>
+
+                            <div class="dh-record__item dh-record__item--wide">
+                                <span class="dh-ico">
+                                    <i data-lucide="paperclip"></i>
+                                </span>
+                                <div>
+                                    <dt>Arquivo associado</dt>
+                                    <dd>vendas_regionais.csv</dd>
+                                </div>
+                            </div>
+                        </dl>
                     </div>
 
                 </div>
             </div>
         </section>
 
-        <!-- Recursos -->
-        <section class='features'>
-            <div class='container'>
+        <!-- Funcionalidades -->
+        <section class="dh-section" id="funcionalidades">
+            <div class="dh-container">
 
-                <div class='text-center mb-5'>
-                    <span class='section-label'>Recursos</span>
-
-                    <h2 class='section-title'>
-                        Tudo em um só lugar
-                    </h2>
-
-                    <p class='section-description'>
-                        Recursos para facilitar a organização e o gerenciamento
-                        dos seus arquivos de dados.
-                    </p>
+                <div class="dh-head">
+                    <h2>O que você já pode fazer no DataHub.</h2>
+                    <p>Funcionalidades disponíveis hoje na versão Alpha.</p>
                 </div>
 
-                <div class='row g-4'>
+                <div class="dh-bento">
 
-                    <div class='col-md-4'>
-                        <div class='feature-card'>
+                    <article class="dh-feat dh-feat--lead">
+                        <span class="dh-ico">
+                            <i data-lucide="database"></i>
+                        </span>
 
-                            <div class='feature-icon'>📁</div>
-
+                        <div class="dh-feat__content">
                             <h3>Catálogo de datasets</h3>
 
                             <p>
-                                Cadastre e organize seus conjuntos de dados
-                                em um catálogo centralizado.
+                                Cadastre e consulte seus conjuntos de dados
+                                em um único catálogo.
                             </p>
 
+                            <ul class="dh-tags" aria-label="Informações de cada registro">
+                                <li>nome</li>
+                                <li>categoria</li>
+                                <li>formato</li>
+                                <li>origem</li>
+                            </ul>
                         </div>
-                    </div>
+                    </article>
 
-                    <div class='col-md-4'>
-                        <div class='feature-card'>
+                    <article class="dh-feat">
+                        <span class="dh-ico">
+                            <i data-lucide="folder-tree"></i>
+                        </span>
+                        <h3>Organização por categorias</h3>
+                        <p>Agrupe datasets por assunto.</p>
+                    </article>
 
-                            <div class='feature-icon'>🔎</div>
+                    <article class="dh-feat">
+                        <span class="dh-ico">
+                            <i data-lucide="search"></i>
+                        </span>
+                        <h3>Pesquisa e filtros</h3>
+                        <p>Encontre registros por nome, categoria e formato.</p>
+                    </article>
 
-                            <h3>Pesquisa e filtros</h3>
+                    <article class="dh-feat">
+                        <span class="dh-ico">
+                            <i data-lucide="file-up"></i>
+                        </span>
+                        <h3>Upload de arquivos</h3>
+                        <p>Associe arquivos aos seus datasets.</p>
+                    </article>
 
-                            <p>
-                                Encontre datasets com mais facilidade
-                                utilizando pesquisa e filtros por categoria e formato.
-                            </p>
+                    <article class="dh-feat">
+                        <span class="dh-ico">
+                            <i data-lucide="shield-check"></i>
+                        </span>
+                        <h3>Validação de formatos</h3>
+                        <p>Verifique se a extensão corresponde ao formato selecionado.</p>
+                    </article>
 
-                        </div>
-                    </div>
+                    <article class="dh-feat dh-feat--wide">
+                        <span class="dh-ico">
+                            <i data-lucide="layout-dashboard"></i>
+                        </span>
+                        <h3>Dashboard</h3>
+                        <p>Acompanhe indicadores e datasets recentes.</p>
+                    </article>
 
-                    <div class='col-md-4'>
-                        <div class='feature-card'>
-
-                            <div class='feature-icon'>📊</div>
-
-                            <h3>Organização de arquivos</h3>
-
-                            <p>
-                                Gerencie informações sobre seus arquivos
-                                e mantenha seus dados organizados.
-                            </p>
-
-                        </div>
-                    </div>
+                    <article class="dh-feat dh-feat--wide">
+                        <span class="dh-ico">
+                            <i data-lucide="user-round-check"></i>
+                        </span>
+                        <h3>Autenticação</h3>
+                        <p>Use a sua própria conta para acessar o catálogo.</p>
+                    </article>
 
                 </div>
             </div>
         </section>
+
+        <!-- Como funciona -->
+        <section class="dh-section dh-section--white" id="como-funciona">
+            <div class="dh-container">
+
+                <div class="dh-head">
+                    <h2>Como funciona</h2>
+                    <p>Do cadastro à consulta, em quatro passos.</p>
+                </div>
+
+                <ol class="dh-steps">
+                    <li class="dh-step">
+                        <div class="dh-step__top">
+                            <span class="dh-step__n dh-mono">01</span>
+                            <span class="dh-ico">
+                                <i data-lucide="user-plus"></i>
+                            </span>
+                        </div>
+                        <h3>Crie sua conta</h3>
+                        <p>Cadastre-se para ter o seu próprio catálogo.</p>
+                    </li>
+
+                    <li class="dh-step">
+                        <div class="dh-step__top">
+                            <span class="dh-step__n dh-mono">02</span>
+                            <span class="dh-ico">
+                                <i data-lucide="folder-tree"></i>
+                            </span>
+                        </div>
+                        <h3>Organize em categorias</h3>
+                        <p>Defina os assuntos que vão agrupar seus dados.</p>
+                    </li>
+
+                    <li class="dh-step">
+                        <div class="dh-step__top">
+                            <span class="dh-step__n dh-mono">03</span>
+                            <span class="dh-ico">
+                                <i data-lucide="file-up"></i>
+                            </span>
+                        </div>
+                        <h3>Cadastre seus datasets</h3>
+                        <p>Preencha as informações e anexe o arquivo.</p>
+                    </li>
+
+                    <li class="dh-step">
+                        <div class="dh-step__top">
+                            <span class="dh-step__n dh-mono">04</span>
+                            <span class="dh-ico">
+                                <i data-lucide="search"></i>
+                            </span>
+                        </div>
+                        <h3>Consulte e gerencie</h3>
+                        <p>Pesquise, filtre e mantenha o catálogo em dia.</p>
+                    </li>
+                </ol>
+
+            </div>
+        </section>
+
+        <!-- Chamada final -->
+        <section class="dh-cta" aria-labelledby="cta-titulo">
+            <div class="dh-container">
+                <div>
+                    <h2 id="cta-titulo">Comece a organizar seus dados hoje.</h2>
+                    <p>
+                        Tenha seus datasets organizados e acessíveis
+                        em um único catálogo.
+                    </p>
+                </div>
+
+                <a class="dh-btn dh-btn--primary" href="{% url 'users:signup' %}">
+                    Criar minha conta
+                    <i data-lucide="arrow-right"></i>
+                </a>
+            </div>
+        </section>
+
     </main>
 
     <!-- Rodapé -->
-    <footer>
-        <div class='container text-center'>
-            © 2026 DataHub. Projeto em desenvolvimento.
+    <footer class="dh-footer">
+        <div class="dh-container">
+
+            <div class="dh-footer__grid">
+                <div>
+                    <a class="dh-brand" href="#topo">
+                        <img
+                            src="{% static 'users/img/datahub-icon-dark.png' %}"
+                            alt=""
+                            width="32"
+                            height="32"
+                        >
+                        DataHub
+                    </a>
+
+                    <p>
+                        Aplicação web para cadastrar, organizar,
+                        pesquisar e gerenciar datasets.
+                    </p>
+                </div>
+
+                <nav aria-label="Seções">
+                    <h3>Navegação</h3>
+                    <ul class="dh-footer__links">
+                        <li><a href="#produto">Produto</a></li>
+                        <li><a href="#funcionalidades">Funcionalidades</a></li>
+                        <li><a href="#como-funciona">Como funciona</a></li>
+                    </ul>
+                </nav>
+
+                <nav aria-label="Projeto">
+                    <h3>Projeto</h3>
+                    <ul class="dh-footer__links">
+                        <li>
+                            <a
+                                href="https://github.com/mariaclaraferreira08/DataHub"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Repositório no GitHub
+                            </a>
+                        </li>
+                        <li><a href="{% url 'users:signin' %}">Entrar</a></li>
+                        <li><a href="{% url 'users:signup' %}">Criar conta</a></li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="dh-footer__base">
+                <span>© 2026 DataHub. Todos os direitos reservados.</span>
+                <span class="dh-alpha dh-mono">Versão Alpha</span>
+            </div>
+
         </div>
     </footer>
 
+    <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+    <script>
+        if (window.lucide) {
+            lucide.createIcons({
+                attrs: {
+                    'aria-hidden': 'true',
+                    'stroke-width': 1.75
+                }
+            });
+        }
+
+        (function () {
+            var nav = document.getElementById('dhNav');
+            var btn = document.getElementById('dhToggle');
+
+            if (!nav || !btn) {
+                return;
+            }
+
+            function setMenu(open) {
+                nav.classList.toggle('is-open', open);
+                btn.setAttribute('aria-expanded', String(open));
+                btn.setAttribute(
+                    'aria-label',
+                    open ? 'Fechar menu' : 'Abrir menu'
+                );
+            }
+
+            btn.addEventListener('click', function () {
+                setMenu(!nav.classList.contains('is-open'));
+            });
+
+            nav.querySelectorAll('.dh-nav__links a').forEach(function (link) {
+                link.addEventListener('click', function () {
+                    setMenu(false);
+                });
+            });
+
+            document.addEventListener('keydown', function (event) {
+                if (
+                    event.key === 'Escape' &&
+                    nav.classList.contains('is-open')
+                ) {
+                    setMenu(false);
+                    btn.focus();
+                }
+            });
+
+            var links = Array.prototype.slice.call(
+                document.querySelectorAll('.dh-nav__links a')
+            );
+
+            if ('IntersectionObserver' in window) {
+                var observer = new IntersectionObserver(
+                    function (entries) {
+                        entries.forEach(function (entry) {
+                            if (entry.isIntersecting) {
+                                links.forEach(function (link) {
+                                    link.removeAttribute('aria-current');
+
+                                    if (
+                                        link.getAttribute('href') ===
+                                        '#' + entry.target.id
+                                    ) {
+                                        link.setAttribute('aria-current', 'true');
+                                    }
+                                });
+                            }
+                        });
+                    },
+                    {
+                        rootMargin: '-45% 0px -50% 0px'
+                    }
+                );
+
+                ['produto', 'funcionalidades', 'como-funciona'].forEach(
+                    function (id) {
+                        var section = document.getElementById(id);
+
+                        if (section) {
+                            observer.observe(section);
+                        }
+                    }
+                );
+            }
+        })();
+    </script>
 </body>
 </html>
